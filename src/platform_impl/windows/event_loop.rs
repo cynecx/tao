@@ -2424,6 +2424,14 @@ unsafe extern "system" fn thread_event_target_callback<T: 'static>(
       LRESULT(0)
     }
 
+    win32wm::WM_QUERYENDSESSION | win32wm::WM_CLOSE => {
+      use crate::event::ThreadEvent::CloseRequested;
+      subclass_input.send_event(Event::ThreadEvent {
+        event: CloseRequested,
+      });
+      LRESULT(0)
+    }
+
     _ if msg == *USER_EVENT_MSG_ID => {
       if let Ok(event) = subclass_input.user_event_receiver.recv() {
         subclass_input.send_event(Event::UserEvent(event));
